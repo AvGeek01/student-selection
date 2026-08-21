@@ -18,7 +18,6 @@ if st is None:
 
 st.set_page_config(
     page_title="Student Selection Dashboard",
-    page_icon="🎓",
     layout="wide"
 )
 
@@ -57,7 +56,7 @@ st.markdown(
 # ============================================================
 
 st.markdown(
-    '<div class="main-title">🎓 Student Selection Dashboard</div>',
+    '<div class="main-title"> Student Selection Dashboard</div>',
     unsafe_allow_html=True
 )
 
@@ -469,7 +468,7 @@ if "cleaning_report" not in st.session_state:
 
 with st.sidebar:
 
-    st.header("⚙️ Controls")
+    st.header("Controls")
 
     st.write(
         "Upload a CSV file containing student information."
@@ -558,7 +557,7 @@ if st.session_state.cleaned_data is not None:
     # DATA CLEANING SUMMARY
     # --------------------------------------------------------
 
-    st.subheader("📊 Data Cleaning Summary")
+    st.subheader("Data Cleaning Summary")
 
     col1, col2, col3, col4 = st.columns(4)
 
@@ -590,7 +589,7 @@ if st.session_state.cleaned_data is not None:
     # CLEANED DATA
     # --------------------------------------------------------
 
-    st.subheader("🧹 Cleaned Student Data")
+    st.subheader("Cleaned Student Data")
 
     st.caption(
         "Change a student's status to Debarred to immediately "
@@ -710,7 +709,7 @@ if st.session_state.cleaned_data is not None:
         (edited_df["total"] >= minimum_total)
     ].copy()
 
-    st.subheader("🏆 Live Shortlist")
+    st.subheader("Live Shortlist")
 
     # --------------------------------------------------------
     # SHORTLIST STATISTICS
@@ -806,7 +805,7 @@ if st.session_state.cleaned_data is not None:
     ).encode("utf-8")
 
     st.download_button(
-        label="⬇️ Download Shortlist as CSV",
+        label="Download Shortlist as CSV",
         data=csv_data,
         file_name="student_shortlist.csv",
         mime="text/csv",
@@ -820,7 +819,7 @@ else:
     # --------------------------------------------------------
 
     st.info(
-        "👈 Upload a student CSV file from the sidebar to begin."
+        "Upload a student CSV file from the sidebar to begin."
     )
 
     st.markdown(
