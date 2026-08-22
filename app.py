@@ -143,12 +143,22 @@ def clean_text(value):
 def fix_gender(value):
     """
     Standardize common gender typos/abbreviations.
+
+    Returns "__INVALID__" for numeric values or inputs that cannot
+    be meaningfully mapped to a gender, so the caller can drop those rows.
     """
 
     if pd.isna(value):
         return "Unknown"
 
     value = clean_text(value)
+
+    # Reject purely numeric values (e.g. 1, 2, 0)
+    try:
+        float(value)
+        return "__INVALID__"
+    except ValueError:
+        pass
 
     value_lower = value.lower()
 
@@ -187,7 +197,8 @@ def fix_gender(value):
     if match:
         return match[0].capitalize()
 
-    return value.title()
+    # Cannot resolve — flag as invalid
+    return "__INVALID__"
 
 
 def fix_grade(value):
@@ -249,6 +260,7 @@ def clean_student_data(df):
         "duplicates_removed": 0,
         "missing_values_filled": 0,
         "invalid_rows_removed": 0,
+        "invalid_gender_removed": 0,
         "total_recalculated": 0
     }
 
@@ -295,6 +307,15 @@ def clean_student_data(df):
     df["name"] = df["name"].apply(clean_text)
     df["gender"] = df["gender"].apply(fix_gender)
     df["grade"] = df["grade"].apply(fix_grade)
+
+    # --------------------------------------------------------
+    # Remove rows with invalid (unresolvable) gender values
+    # --------------------------------------------------------
+
+    invalid_gender_mask = df["gender"] == "__INVALID__"
+    cleaning_report["invalid_gender_removed"] = int(invalid_gender_mask.sum())
+    cleaning_report["invalid_rows_removed"] += cleaning_report["invalid_gender_removed"]
+    df = df[~invalid_gender_mask]
 
     # --------------------------------------------------------
     # Remove completely empty rows
@@ -559,7 +580,7 @@ if st.session_state.cleaned_data is not None:
 
     st.subheader("Data Cleaning Summary")
 
-    col1, col2, col3, col4 = st.columns(4)
+    col1, col2, col3, col4, col5 = st.columns(5)
 
     with col1:
         st.metric(
@@ -580,6 +601,12 @@ if st.session_state.cleaned_data is not None:
         )
 
     with col4:
+        st.metric(
+            "Invalid Gender Removed",
+            report["invalid_gender_removed"]
+        )
+
+    with col5:
         st.metric(
             "Totals Recalculated",
             report["total_recalculated"]
@@ -671,7 +698,7 @@ if st.session_state.cleaned_data is not None:
 
     st.divider()
 
-    st.subheader("🎯 Candidate Selection")
+    st.subheader("Candidate Selection")
 
     filter_col1, filter_col2 = st.columns([2, 1])
 
@@ -786,7 +813,7 @@ if st.session_state.cleaned_data is not None:
 
     st.divider()
 
-    st.subheader("📥 Export Shortlist")
+    st.subheader("Export Shortlist")
 
     export_columns = [
         "name",
