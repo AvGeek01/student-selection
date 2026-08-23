@@ -12,9 +12,7 @@ if st is None:
     raise ImportError("The 'streamlit' package is required to run this app. Install it with: pip install streamlit")
 
 
-# ============================================================
 # PAGE CONFIGURATION
-# ============================================================
 
 st.set_page_config(
     page_title="Student Selection Dashboard",
@@ -22,9 +20,7 @@ st.set_page_config(
 )
 
 
-# ============================================================
 # CUSTOM CSS
-# ============================================================
 
 st.markdown(
     """
@@ -51,9 +47,7 @@ st.markdown(
 )
 
 
-# ============================================================
 # TITLE
-# ============================================================
 
 st.markdown(
     '<div class="main-title"> Student Selection Dashboard</div>',
@@ -69,9 +63,7 @@ st.markdown(
 )
 
 
-# ============================================================
 # HELPER FUNCTIONS
-# ============================================================
 
 def normalize_column_name(column):
     """
@@ -271,9 +263,7 @@ def clean_student_data(df):
         "total_recalculated": 0
     }
 
-    # --------------------------------------------------------
     # Standardize column names
-    # --------------------------------------------------------
 
     df = standardize_columns(df)
 
@@ -298,35 +288,27 @@ def clean_student_data(df):
             + ", ".join(missing_required)
         )
 
-    # --------------------------------------------------------
     # Keep only useful columns
-    # --------------------------------------------------------
 
     # If Total does not exist, create it later.
     for column in required_columns:
         if column not in df.columns:
             df[column] = np.nan
 
-    # --------------------------------------------------------
     # Clean text columns
-    # --------------------------------------------------------
 
     df["name"] = df["name"].apply(clean_text)
     df["gender"] = df["gender"].apply(fix_gender)
     df["grade"] = df["grade"].apply(fix_grade)
 
-    # --------------------------------------------------------
     # Remove rows with invalid (unresolvable) gender values
-    # --------------------------------------------------------
 
     invalid_gender_mask = df["gender"] == "__INVALID__"
     cleaning_report["invalid_gender_removed"] = int(invalid_gender_mask.sum())
     cleaning_report["invalid_rows_removed"] += cleaning_report["invalid_gender_removed"]
     df = df[~invalid_gender_mask]
 
-    # --------------------------------------------------------
     # Remove completely empty rows
-    # --------------------------------------------------------
 
     before = len(df)
 
@@ -339,17 +321,13 @@ def clean_student_data(df):
         before - len(df)
     )
 
-    # --------------------------------------------------------
     # Clean numeric columns
-    # --------------------------------------------------------
 
     for column in ["math", "science", "english"]:
 
         df[column] = clean_numeric_column(df[column])
 
-    # --------------------------------------------------------
     # Handle invalid marks
-    # --------------------------------------------------------
 
     for column in ["math", "science", "english"]:
 
@@ -358,9 +336,7 @@ def clean_student_data(df):
             column
         ] = np.nan
 
-    # --------------------------------------------------------
     # Fill missing marks using median
-    # --------------------------------------------------------
 
     for column in ["math", "science", "english"]:
 
@@ -374,9 +350,7 @@ def clean_student_data(df):
 
         cleaning_report["missing_values_filled"] += missing_before
 
-    # --------------------------------------------------------
     # Fill missing categorical values
-    # --------------------------------------------------------
 
     for column in ["gender", "grade"]:
 
@@ -398,9 +372,7 @@ def clean_student_data(df):
 
         cleaning_report["missing_values_filled"] += missing_before
 
-    # --------------------------------------------------------
     # Handle missing names
-    # --------------------------------------------------------
 
     missing_names = df["name"].isna().sum()
 
@@ -408,9 +380,7 @@ def clean_student_data(df):
 
     cleaning_report["missing_values_filled"] += missing_names
 
-    # --------------------------------------------------------
     # Remove duplicate students
-    # --------------------------------------------------------
 
     before = len(df)
 
@@ -429,9 +399,7 @@ def clean_student_data(df):
         before - len(df)
     )
 
-    # --------------------------------------------------------
     # Recalculate Total
-    # --------------------------------------------------------
 
     calculated_total = (
         df["math"]
@@ -453,24 +421,18 @@ def clean_student_data(df):
 
     df["total"] = calculated_total
 
-    # --------------------------------------------------------
     # Round numeric values
-    # --------------------------------------------------------
 
     df["math"] = df["math"].round(2)
     df["science"] = df["science"].round(2)
     df["english"] = df["english"].round(2)
     df["total"] = df["total"].round(2)
 
-    # --------------------------------------------------------
     # Add status
-    # --------------------------------------------------------
 
     df["status"] = "Active"
 
-    # --------------------------------------------------------
     # Reset index
-    # --------------------------------------------------------
 
     df = df.reset_index(drop=True)
 
@@ -479,9 +441,7 @@ def clean_student_data(df):
     return df, cleaning_report
 
 
-# ============================================================
 # SESSION STATE
-# ============================================================
 
 if "cleaned_data" not in st.session_state:
     st.session_state.cleaned_data = None
@@ -490,9 +450,7 @@ if "cleaning_report" not in st.session_state:
     st.session_state.cleaning_report = None
 
 
-# ============================================================
 # SIDEBAR
-# ============================================================
 
 with st.sidebar:
 
@@ -525,9 +483,7 @@ with st.sidebar:
     )
 
 
-# ============================================================
 # FILE UPLOAD AND CLEANING
-# ============================================================
 
 if uploaded_file is not None:
 
@@ -571,9 +527,7 @@ if uploaded_file is not None:
         )
 
 
-# ============================================================
 # MAIN APPLICATION
-# ============================================================
 
 if st.session_state.cleaned_data is not None:
 
@@ -581,9 +535,7 @@ if st.session_state.cleaned_data is not None:
 
     report = st.session_state.cleaning_report
 
-    # --------------------------------------------------------
     # DATA CLEANING SUMMARY
-    # --------------------------------------------------------
 
     st.subheader("Data Cleaning Summary")
 
@@ -619,9 +571,7 @@ if st.session_state.cleaned_data is not None:
             report["total_recalculated"]
         )
 
-    # --------------------------------------------------------
     # CLEANED DATA
-    # --------------------------------------------------------
 
     st.subheader("Cleaned Student Data")
 
@@ -699,9 +649,7 @@ if st.session_state.cleaned_data is not None:
     # Save changes to session state
     st.session_state.cleaned_data = edited_df.copy()
 
-    # --------------------------------------------------------
     # FILTER
-    # --------------------------------------------------------
 
     st.divider()
 
@@ -733,9 +681,7 @@ if st.session_state.cleaned_data is not None:
             active_count
         )
 
-    # --------------------------------------------------------
     # LIVE SHORTLIST
-    # --------------------------------------------------------
 
     shortlist = edited_df[
         (edited_df["status"] == "Active")
@@ -745,9 +691,7 @@ if st.session_state.cleaned_data is not None:
 
     st.subheader("Live Shortlist")
 
-    # --------------------------------------------------------
     # SHORTLIST STATISTICS
-    # --------------------------------------------------------
 
     stat1, stat2, stat3, stat4 = st.columns(4)
 
@@ -796,9 +740,7 @@ if st.session_state.cleaned_data is not None:
             f"{lowest_score:.2f}"
         )
 
-    # --------------------------------------------------------
     # DISPLAY SHORTLIST
-    # --------------------------------------------------------
 
     if len(shortlist) > 0:
 
@@ -814,9 +756,7 @@ if st.session_state.cleaned_data is not None:
             "No active students meet the minimum total score."
         )
 
-    # --------------------------------------------------------
     # EXPORT
-    # --------------------------------------------------------
 
     st.divider()
 
@@ -848,9 +788,7 @@ if st.session_state.cleaned_data is not None:
 
 else:
 
-    # --------------------------------------------------------
     # LANDING SCREEN
-    # --------------------------------------------------------
 
     st.info(
         "Upload a student CSV file from the sidebar to begin."
