@@ -61,4 +61,9 @@ Clone the repository:
 
 ```bash
 git clone https://github.com/AvGeek01/student-selection.git
-cd student-selection#
+streamlit run app.py
+```
+
+## Demo Video
+
+[(https://drive.google.com/file/d/1dnEC2dSVrTDw1QRlojq1x120lgQ1Kva3/view?usp=sharing)](https://drive.google.com/file/d/1dnEC2dSVrTDw1QRlojq1x120lgQ1Kva3/view?usp=sharing)
