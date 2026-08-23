@@ -60,5 +60,5 @@ The application performs the following steps:
 Clone the repository:
 
 ```bash
-git clone [YOUR_GITHUB_REPOSITORY_URL](https://github.com/AvGeek01/student-selection.git)
+git clone https://github.com/AvGeek01/student-selection.git
 cd student-selection#
