@@ -135,7 +135,14 @@ def clean_text(value):
 
     value = str(value).strip()
 
+    # Strip surrounding quote characters (single or double) from names
+    value = value.strip("\"'")
+
+    # Collapse internal whitespace
     value = re.sub(r"\s+", " ", value)
+
+    # Strip again in case quotes had surrounding spaces
+    value = value.strip()
 
     return value
 
